@@ -27,4 +27,5 @@
     <string name="widget_config_show_refresh">Afficher le bouton d’actualisation</string>
     <string name="widget_config_show_updated_time">Afficher l’heure de mise à jour</string>
     <string name="widget_config_show_navigation">Afficher les flèches (widgets moyens et grands)</string>
+    <string name="widget_config_balanced_sources">Répartition équilibrée des sources</string>
 </resources>

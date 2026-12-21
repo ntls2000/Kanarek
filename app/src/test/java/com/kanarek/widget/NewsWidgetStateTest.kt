@@ -45,6 +45,17 @@ class NewsWidgetStateTest {
     }
 
     @Test
+    fun balancedModePreservesWidgetAndDisablesConflictingHeadlines() {
+        val old = NewsWidgetConfig(listOf("https://example.com/feed"), true, 15)
+        assertEquals(false, old.balancedSources)
+        val balanced = NewsWidgetConfigs.normalize(old.copy(balancedSources = true), old.feeds)
+        assertEquals(true, balanced.balancedSources)
+        assertEquals(false, balanced.headlines)
+        assertEquals(old.feeds, balanced.feeds)
+        assertEquals(old.intervalSeconds, balanced.intervalSeconds)
+    }
+
+    @Test
     fun configNormalizationPreservesDisabledSlideshow() {
         val normalized =
             NewsWidgetConfigs.normalize(

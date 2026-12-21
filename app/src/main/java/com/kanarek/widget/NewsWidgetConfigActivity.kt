@@ -164,6 +164,7 @@ private fun NewsWidgetConfigScreen(
         }
     var selectedFeeds by remember(initial) { mutableStateOf(initial.feeds.toSet()) }
     var headlines by remember(initial) { mutableStateOf(initial.headlines) }
+    var balancedSources by remember(initial) { mutableStateOf(initial.balancedSources) }
     var intervalSeconds by remember(initial) { mutableStateOf(initial.intervalSeconds) }
     var showRefresh by remember(initial) { mutableStateOf(initial.showRefresh) }
     var showUpdatedTime by remember(initial) { mutableStateOf(initial.showUpdatedTime) }
@@ -211,10 +212,21 @@ private fun NewsWidgetConfigScreen(
         ) {
             Switch(
                 checked = headlines,
-                onCheckedChange = { headlines = it },
+                onCheckedChange = {
+                    headlines = it
+                    if (it) balancedSources = false
+                },
             )
             Text(stringResource(R.string.headlines_only))
         }
+        WidgetOption(
+            label = stringResource(R.string.widget_config_balanced_sources),
+            checked = balancedSources,
+            onCheckedChange = {
+                balancedSources = it
+                if (it) headlines = false
+            },
+        )
 
         Text(
             text = stringResource(R.string.widget_config_interval),
@@ -255,6 +267,7 @@ private fun NewsWidgetConfigScreen(
                         showRefresh = showRefresh,
                         showUpdatedTime = showUpdatedTime,
                         showNavigation = showNavigation,
+                        balancedSources = balancedSources,
                     ),
                 )
             },

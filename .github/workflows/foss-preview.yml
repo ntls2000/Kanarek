@@ -1,7 +1,7 @@
 name: Kanarek FOSS Release
 on:
   push:
-    branches: [main]
+    branches: [main, feature/balanced-widget-sources]
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,4 +49,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Widget regression tests
-        run: gradle :app:testFossDebugUnitTest --tests 'com.kanarek.widget.WidgetRemoteViewsTest' --stacktrace
+        run: |
+          gradle :app:testFossDebugUnitTest --tests 'com.kanarek.widget.WidgetRemoteViewsTest' --tests 'com.kanarek.widget.WidgetRefreshCoordinatorTest' --tests 'com.kanarek.widget.NewsWidgetStateTest' --stacktrace
+          gradle :shared:testAndroidHostTest --stacktrace
