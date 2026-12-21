@@ -79,7 +79,7 @@ private class NewsRemoteViewsFactory(
                 limit = ITEM_CAP,
             )
         val nextItems =
-            if (config.headlines && base.isNotEmpty()) {
+            if (config.headlines && !config.balancedSources && base.isNotEmpty()) {
                 val top = runCatching { settings.topSourcesBlocking() }.getOrDefault(emptySet())
                 Headlines.headlines(base, topSources = top, limit = HEADLINES_CAP)
             } else {

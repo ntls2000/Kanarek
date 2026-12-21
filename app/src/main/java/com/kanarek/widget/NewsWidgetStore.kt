@@ -31,6 +31,7 @@ internal class NewsWidgetStore(
                 showRefresh = preferences.getBoolean(key(appWidgetId, SHOW_REFRESH), false),
                 showUpdatedTime = preferences.getBoolean(key(appWidgetId, SHOW_UPDATED_TIME), false),
                 showNavigation = preferences.getBoolean(key(appWidgetId, SHOW_NAVIGATION), true),
+                balancedSources = preferences.getBoolean(key(appWidgetId, BALANCED_SOURCES), false),
             )
         }
 
@@ -68,6 +69,7 @@ internal class NewsWidgetStore(
                 .putBoolean(key(appWidgetId, SHOW_REFRESH), normalized.showRefresh)
                 .putBoolean(key(appWidgetId, SHOW_UPDATED_TIME), normalized.showUpdatedTime)
                 .putBoolean(key(appWidgetId, SHOW_NAVIGATION), normalized.showNavigation)
+                .putBoolean(key(appWidgetId, BALANCED_SOURCES), normalized.balancedSources)
                 .commit()
         }
     }
@@ -152,6 +154,7 @@ internal class NewsWidgetStore(
         private const val SHOW_REFRESH = "show_refresh"
         private const val SHOW_UPDATED_TIME = "show_updated_time"
         private const val SHOW_NAVIGATION = "show_navigation"
+        private const val BALANCED_SOURCES = "balanced_sources"
         private val LOCK = Any()
     }
 }

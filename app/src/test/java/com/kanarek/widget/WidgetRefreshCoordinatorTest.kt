@@ -215,6 +215,53 @@ class WidgetRefreshCoordinatorTest {
     }
 
     @Test
+    fun balancedWidgetKeepsTrackerVisibleAmongTwelveNewerNewsStories() {
+        val news = (100L downTo 89L).map { item("news-$it", it) }
+        val tracker = listOf(item("tracker-1", 10L), item("tracker-2", 5L))
+        val shared = SharedNewsWidgetSnapshot(mapOf(FEED_A to news, FEED_B to tracker), 100L)
+        val config = config(FEED_A, FEED_B)
+        assertEquals(news, itemsForWidget(shared, config, null, 0, 12))
+        assertEquals(
+            listOf("news-100", "tracker-1", "news-99", "tracker-2"),
+            itemsForWidget(shared, config.copy(balancedSources = true), null, 0, 12)
+                .take(4).map(NewsItem::title),
+        )
+        assertEquals(
+            listOf("news-100", "tracker-1", "news-99", "tracker-2"),
+            itemsForWidget(shared, config.copy(balancedSources = true), null, 2, 12)
+                .map(NewsItem::title),
+        )
+    }
+
+    @Test
+    fun balancedWidgetNeverIncludesDeselectedFeedOrCompleteLegacyData() {
+        val shared = SharedNewsWidgetSnapshot(
+            mapOf(FEED_A to listOf(item("a", 9L)), FEED_B to listOf(item("b", 8L))),
+            10L,
+        )
+        val legacy = NewsWidgetSnapshot(listOf(item("outdated", 20L)), 30L)
+        assertEquals(
+            listOf("a"),
+            itemsForWidget(shared, config(FEED_A).copy(balancedSources = true), legacy, 0, 12)
+                .map(NewsItem::title),
+        )
+    }
+
+    @Test
+    fun balancedWidgetChoosesLegacyOnlyForMissingCoverage() {
+        val shared = SharedNewsWidgetSnapshot(mapOf(FEED_A to listOf(item("a", 9L))), 10L)
+        val legacy = NewsWidgetSnapshot(
+            listOf(item("stale-a", 8L), item("older-tracker", 1L).copy(source = "Tracker")),
+            10L,
+        )
+        assertEquals(
+            listOf("a", "older-tracker"),
+            itemsForWidget(shared, config(FEED_A, FEED_B).copy(balancedSources = true), legacy, 0, 12)
+                .map(NewsItem::title),
+        )
+    }
+
+    @Test
     fun refreshesNeverRunInParallel() =
         runBlocking {
             val gate = WidgetRefreshSingleFlight()

@@ -101,8 +101,27 @@ internal fun itemsForWidget(
     limit: Int,
 ): List<NewsItem> {
     val feeds = config.feeds.map(String::trim).filter(String::isNotEmpty).distinct()
-    val sharedItems = feeds.flatMap { shared?.itemsByFeed?.get(it).orEmpty() }
+    val sharedBuckets = feeds.map { shared?.itemsByFeed?.get(it).orEmpty() }
+    val sharedItems = sharedBuckets.flatten()
     val hasCompleteSharedCoverage = shared != null && feeds.all(shared.itemsByFeed::containsKey)
+    if (config.balancedSources) {
+        // Old snapshots contain a single flat list. Only use them before
+        // all selected feeds have their own shared bucket, as in normal mode.
+        val knownLinks = sharedItems.mapTo(hashSetOf()) { it.link.trim() }
+        val knownNames = sharedItems.mapTo(hashSetOf()) { it.source.trim().lowercase() }
+        val fallbackBuckets =
+            if (hasCompleteSharedCoverage) {
+                emptyList()
+            } else {
+                legacy?.items.orEmpty()
+                    .filterNot {
+                        it.link.trim() in knownLinks || it.source.trim().lowercase() in knownNames
+                    }
+                    .groupBy { it.source.trim().lowercase() }
+                    .values.toList()
+            }
+        return NewsMerge.balanceFeeds(sharedBuckets + fallbackBuckets, perSourceCap, limit)
+    }
     val combined =
         buildList {
             addAll(sharedItems)

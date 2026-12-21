@@ -12,6 +12,7 @@ internal data class NewsWidgetConfig(
     val showRefresh: Boolean = false,
     val showUpdatedTime: Boolean = false,
     val showNavigation: Boolean = true,
+    val balancedSources: Boolean = false,
 )
 
 internal object NewsWidgetConfigs {
@@ -37,6 +38,7 @@ internal object NewsWidgetConfigs {
                 }
         return config.copy(
             feeds = feeds,
+            headlines = config.headlines && !config.balancedSources,
             intervalSeconds = SettingsStore.normalizeInterval(config.intervalSeconds),
         )
     }

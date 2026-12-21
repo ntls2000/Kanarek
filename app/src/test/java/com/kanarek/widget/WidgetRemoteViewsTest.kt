@@ -45,6 +45,8 @@ class WidgetRemoteViewsTest {
     private fun assertEveryWidgetLayoutInflates() {
         listOf(
             R.layout.widget,
+            R.layout.widget_interval_5s,
+            R.layout.widget_interval_30s,
             R.layout.widget_interval_60s,
             R.layout.widget_interval_300s,
             R.layout.widget_static,
@@ -120,6 +122,11 @@ class WidgetRemoteViewsTest {
             assertEquals(defaults, store.config(APP_WIDGET_ID))
             val customized = defaults.copy(showRefresh = true, showUpdatedTime = true, showNavigation = false)
             store.saveConfig(APP_WIDGET_ID, customized)
+            assertEquals(customized, store.config(APP_WIDGET_ID))
+            val balanced = customized.copy(balancedSources = true, headlines = false)
+            store.saveConfig(APP_WIDGET_ID, balanced)
+            assertEquals(balanced, store.config(APP_WIDGET_ID))
+            store.saveConfig(APP_WIDGET_ID, balanced.copy(balancedSources = false))
             assertEquals(customized, store.config(APP_WIDGET_ID))
         } finally {
             store.delete(APP_WIDGET_ID)
