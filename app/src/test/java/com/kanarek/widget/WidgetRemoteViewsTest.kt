@@ -45,6 +45,8 @@ class WidgetRemoteViewsTest {
     private fun assertEveryWidgetLayoutInflates() {
         listOf(
             R.layout.widget,
+            R.layout.widget_interval_5s,
+            R.layout.widget_interval_30s,
             R.layout.widget_interval_60s,
             R.layout.widget_interval_300s,
             R.layout.widget_static,

@@ -91,7 +91,9 @@ class NewsWidgetStateTest {
     @Test
     fun slideshowUsesPrecompiledRemoteViewsLayouts() {
         assertEquals(R.layout.widget_static, newsWidgetLayoutId(SettingsStore.INTERVAL_OFF))
+        assertEquals(R.layout.widget_interval_5s, newsWidgetLayoutId(5))
         assertEquals(R.layout.widget, newsWidgetLayoutId(15))
+        assertEquals(R.layout.widget_interval_30s, newsWidgetLayoutId(30))
         assertEquals(R.layout.widget_interval_60s, newsWidgetLayoutId(60))
         assertEquals(R.layout.widget_interval_300s, newsWidgetLayoutId(300))
     }
@@ -100,10 +102,11 @@ class NewsWidgetStateTest {
     fun everyIntervalOptionHasOwnLayoutAndLegacyValuesSnap() {
         val layouts = SettingsStore.INTERVAL_OPTIONS.map(::newsWidgetLayoutId)
         assertEquals(layouts.size, layouts.toSet().size)
-        assertEquals(15, SettingsStore.normalizeInterval(5))
-        assertEquals(15, SettingsStore.normalizeInterval(7))
-        assertEquals(15, SettingsStore.normalizeInterval(30))
-        assertEquals(60, SettingsStore.normalizeInterval(45))
+        assertEquals(5, SettingsStore.normalizeInterval(5))
+        assertEquals(5, SettingsStore.normalizeInterval(7))
+        assertEquals(15, SettingsStore.normalizeInterval(15))
+        assertEquals(30, SettingsStore.normalizeInterval(30))
+        assertEquals(30, SettingsStore.normalizeInterval(45))
         assertEquals(60, SettingsStore.normalizeInterval(120))
         assertEquals(SettingsStore.DEFAULT_INTERVAL, SettingsStore.normalizeInterval(SettingsStore.DEFAULT_INTERVAL))
     }

@@ -266,11 +266,15 @@ class SettingsStore(
         const val DEFAULT_PER_SOURCE_CAP = 0
 
         // Each option needs a precompiled widget layout (newsWidgetLayoutId).
-        val INTERVAL_OPTIONS = listOf(15, 60, 300)
+        val INTERVAL_OPTIONS = listOf(5, 15, 30, 60, 300)
 
         // Legacy values (old 3..120 s range) snap to nearest option; ties -> shorter.
+        // Values below the historic minimum are invalid, except explicit OFF.
         internal fun normalizeInterval(seconds: Int): Int =
-            if (seconds == INTERVAL_OFF) INTERVAL_OFF
-            else INTERVAL_OPTIONS.minBy { abs(it - seconds) }
+            when {
+                seconds == INTERVAL_OFF -> INTERVAL_OFF
+                seconds < 3 -> DEFAULT_INTERVAL
+                else -> INTERVAL_OPTIONS.minBy { abs(it.toLong() - seconds.toLong()) }
+            }
     }
 }
