@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Kanarek — actualités</string>
+    <string name="widget_description">Diaporama automatique et redimensionnable de vos flux RSS.</string>
+    <string name="widget_loading">Chargement des actualités…</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_previous_story">Article précédent</string>
+    <string name="widget_next_story">Article suivant</string>
+    <string name="widget_status_loading">Chargement des actualités…</string>
+    <string name="widget_status_refreshing">Actualisation · dernière mise à jour %1$s</string>
+    <string name="widget_status_updated">Mis à jour à %1$s</string>
+    <string name="widget_status_error">Échec de la mise à jour</string>
+    <string name="widget_status_error_with_time">Échec · dernière mise à jour %1$s</string>
+    <string name="widget_config_title">Configurer le widget Actualités</string>
+    <string name="widget_config_feeds">Flux affichés dans ce widget</string>
+    <string name="widget_config_interval">Vitesse du diaporama</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select_none">Tout désélectionner</string>
+    <string name="widget_config_save">Enregistrer le widget</string>
+    <string name="widget_config_saving">Enregistrement…</string>
+    <string name="headlines_only">À la une uniquement</string>
+    <string name="widget_interval">Vitesse du diaporama par défaut</string>
+    <string name="widget_interval_seconds">%1$d s</string>
+    <string name="widget_interval_minutes">%1$d min</string>
+    <string name="widget_open_failed">Impossible d’ouvrir cet article</string>
+</resources>

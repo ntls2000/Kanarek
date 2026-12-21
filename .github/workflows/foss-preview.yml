@@ -1,0 +1,39 @@
+name: Kanarek FOSS Preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - name: Stage upstream verified assets
+        run: bash .github/scripts/stage-benches.sh
+      - id: gradle
+        run: bash .github/scripts/gradle-version.sh
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
+        with:
+          gradle-version: ${{ steps.gradle.outputs.version }}
+      - name: Compile FOSS Preview
+        run: gradle :app:assembleFossPreview --stacktrace
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Kanarek-FOSS-Preview
+          path: app/build/outputs/apk/foss/preview/*.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Widget regression tests
+        run: gradle :app:testFossDebugUnitTest --tests 'com.kanarek.widget.WidgetRemoteViewsTest' --stacktrace

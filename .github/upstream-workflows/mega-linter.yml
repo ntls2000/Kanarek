@@ -1,0 +1,89 @@
+---
+name: MegaLinter
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: megalinter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: MegaLinter & secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Instruction Rot
+        id: instruction_rot
+        continue-on-error: true
+        uses: trvny/.github/.github/actions/instruction-rot@9d3b98f7ceafd52aae0c707c1c667a1a8dedac0a
+        with:
+          base-sha: ${{ github.event.pull_request.base.sha || github.event.before }}
+          head-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Install Worker dependencies for advisory TypeScript lint
+        continue-on-error: true
+        working-directory: worker
+        run: npm ci
+
+      - name: MegaLinter
+        id: megalinter
+        continue-on-error: true
+        uses: oxsecurity/megalinter/flavors/cupcake@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10
+        env:
+          MEGALINTER_CONFIG: .github/linters/.mega-linter.yml
+          VALIDATE_ALL_CODEBASE: "true"
+          APPLY_FIXES_EVENT: none
+          # Advisor only on trusted main builds with a configured key.
+          LLM_PROVIDER: orcarouter
+          LLM_ADVISOR_ENABLED: >-
+            ${{ github.event_name == 'push'
+            && github.ref == 'refs/heads/main' && secrets.ORCAROUTER_API_KEY != '' }}
+          ORCAROUTER_API_KEY: >-
+            ${{ (github.event_name == 'push'
+            && github.ref == 'refs/heads/main' && secrets.ORCAROUTER_API_KEY) || '' }}
+
+      - name: Archive MegaLinter reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: MegaLinter reports
+          include-hidden-files: "true"
+          if-no-files-found: warn
+          retention-days: 7
+          path: megalinter-reports
+
+      - name: Gate MegaLinter
+        if: always()
+        env:
+          MEGALINTER_OUTCOME: ${{ steps.megalinter.outcome }}
+        run: |
+          if [ "$MEGALINTER_OUTCOME" != "success" ]; then
+            echo "MegaLinter reported blocking errors"
+            exit 1
+          fi
+
+      - name: Gate Instruction Rot
+        if: always() && steps.instruction_rot.outcome == 'failure'
+        run: exit 1

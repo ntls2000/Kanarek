@@ -1,0 +1,39 @@
+node_modules/
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.keystore
+!debug.keystore
+megalinter-reports/
+
+# Claude Code: cloud hooks/settings live in the environment setup script; local .claude/ is per-machine
+.claude/
+
+# Built from pinned twojstar sources, not maintained here.
+app/src/main/assets/benches/
+
+# Local tooling / agent state
+.kotlin/
+*.aab
+*.jks
+# Workers
+.wrangler/
+worker-configuration.d.ts
+*.tsbuildinfo
+# Python helpers
+__pycache__/
+*.py[cod]
+.venv/
+# Local env
+.env
+.env.*
+!.env.example
+.dev.vars
+*.log
+CLAUDE.local.md
