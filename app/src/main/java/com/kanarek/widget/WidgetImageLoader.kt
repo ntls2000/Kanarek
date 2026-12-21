@@ -43,7 +43,7 @@ internal object WidgetImageLoader {
             val connection =
                 (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = IMAGE_TIMEOUT_MS
-                    readTimeout = IMG_TIMEOUT_MS
+                    readTimeout = IMAGE_TIMEOUT_MS
                     instanceFollowRedirects = true
                 }
             try {
