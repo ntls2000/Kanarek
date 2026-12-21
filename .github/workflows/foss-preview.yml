@@ -1,7 +1,7 @@
 name: Kanarek FOSS Release
 on:
   push:
-    branches: [main, feature/balanced-widget-sources]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
