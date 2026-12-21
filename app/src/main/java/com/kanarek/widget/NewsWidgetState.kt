@@ -9,6 +9,9 @@ internal data class NewsWidgetConfig(
     val feeds: List<String>,
     val headlines: Boolean,
     val intervalSeconds: Int,
+    val showRefresh: Boolean = false,
+    val showUpdatedTime: Boolean = false,
+    val showNavigation: Boolean = true,
 )
 
 internal object NewsWidgetConfigs {

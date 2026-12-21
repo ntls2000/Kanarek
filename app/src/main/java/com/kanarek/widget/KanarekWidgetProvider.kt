@@ -226,7 +226,7 @@ class KanarekWidgetProvider : AppWidgetProvider() {
                     status = status,
                     lastUpdatedMillis = lastUpdatedMillis,
                 )
-                applyWidgetSize(this, sizeClass)
+                applyWidgetSize(this, sizeClass, config)
                 // Relative navigation actions are discarded by RemoteViews.mergeRemoteViews.
                 // Send a complete layout instead of a partial update.
                 when (navigateForward) {
@@ -330,19 +330,21 @@ class KanarekWidgetProvider : AppWidgetProvider() {
         private fun applyWidgetSize(
             views: RemoteViews,
             sizeClass: WidgetSizeClass,
+            config: NewsWidgetConfig,
         ) {
+            val showArrows = config.showNavigation && sizeClass != WidgetSizeClass.COMPACT
             views.setViewVisibility(
                 R.id.widget_status,
-                View.GONE,
+                if (config.showUpdatedTime) View.VISIBLE else View.GONE,
             )
             views.setViewVisibility(
                 R.id.widget_previous,
-                if (sizeClass == WidgetSizeClass.COMPACT) View.GONE else View.VISIBLE,
+                if (showArrows) View.VISIBLE else View.GONE,
             )
-            views.setViewVisibility(R.id.widget_refresh, View.GONE)
+            views.setViewVisibility(R.id.widget_refresh, if (config.showRefresh) View.VISIBLE else View.GONE)
             views.setViewVisibility(
                 R.id.widget_next,
-                if (sizeClass == WidgetSizeClass.COMPACT) View.GONE else View.VISIBLE,
+                if (showArrows) View.VISIBLE else View.GONE,
             )
             val emptyTextSize =
                 when (sizeClass) {
@@ -407,7 +409,6 @@ class KanarekWidgetProvider : AppWidgetProvider() {
                     context.getString(R.string.widget_status_loading)
                 }
             views.setTextViewText(R.id.widget_status, statusText)
-            views.setViewVisibility(R.id.widget_status, View.GONE)
             views.setTextViewText(R.id.widget_empty, emptyText)
         }
     }

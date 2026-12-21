@@ -8,6 +8,7 @@ import com.kanarek.R
 import com.kanarek.data.SettingsStore
 import com.kanarek.data.Station
 import com.kanarek.data.StationKind
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -102,6 +103,26 @@ class WidgetRemoteViewsTest {
                     )
                 }
             }
+        }
+    }
+
+    @Test
+    fun `widget appearance preferences persist independently`() {
+        val store = NewsWidgetStore(app)
+        val defaults = NewsWidgetConfig(
+            feeds = listOf("https://example.com/feed.xml"),
+            headlines = false,
+            intervalSeconds = 15,
+        )
+        assertTrue(!defaults.showRefresh && !defaults.showUpdatedTime && defaults.showNavigation)
+        try {
+            store.saveConfig(APP_WIDGET_ID, defaults)
+            assertEquals(defaults, store.config(APP_WIDGET_ID))
+            val customized = defaults.copy(showRefresh = true, showUpdatedTime = true, showNavigation = false)
+            store.saveConfig(APP_WIDGET_ID, customized)
+            assertEquals(customized, store.config(APP_WIDGET_ID))
+        } finally {
+            store.delete(APP_WIDGET_ID)
         }
     }
 

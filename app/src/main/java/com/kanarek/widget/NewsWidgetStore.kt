@@ -28,6 +28,9 @@ internal class NewsWidgetStore(
                         key(appWidgetId, INTERVAL),
                         com.kanarek.data.SettingsStore.DEFAULT_INTERVAL,
                     ),
+                showRefresh = preferences.getBoolean(key(appWidgetId, SHOW_REFRESH), false),
+                showUpdatedTime = preferences.getBoolean(key(appWidgetId, SHOW_UPDATED_TIME), false),
+                showNavigation = preferences.getBoolean(key(appWidgetId, SHOW_NAVIGATION), true),
             )
         }
 
@@ -62,6 +65,9 @@ internal class NewsWidgetStore(
                 .putString(key(appWidgetId, FEEDS), normalized.feeds.joinToString("\n"))
                 .putBoolean(key(appWidgetId, HEADLINES), normalized.headlines)
                 .putInt(key(appWidgetId, INTERVAL), normalized.intervalSeconds)
+                .putBoolean(key(appWidgetId, SHOW_REFRESH), normalized.showRefresh)
+                .putBoolean(key(appWidgetId, SHOW_UPDATED_TIME), normalized.showUpdatedTime)
+                .putBoolean(key(appWidgetId, SHOW_NAVIGATION), normalized.showNavigation)
                 .commit()
         }
     }
@@ -143,6 +149,9 @@ internal class NewsWidgetStore(
         private const val HEADLINES = "headlines"
         private const val INTERVAL = "interval"
         private const val SNAPSHOT = "snapshot"
+        private const val SHOW_REFRESH = "show_refresh"
+        private const val SHOW_UPDATED_TIME = "show_updated_time"
+        private const val SHOW_NAVIGATION = "show_navigation"
         private val LOCK = Any()
     }
 }

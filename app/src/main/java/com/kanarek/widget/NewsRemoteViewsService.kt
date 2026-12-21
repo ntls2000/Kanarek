@@ -44,6 +44,7 @@ private class NewsRemoteViewsFactory(
     private var items: List<NewsItem> = emptyList()
     private var sizeClass = WidgetSizeClass.REGULAR
     private var widthDp = DEFAULT_WIDGET_WIDTH_DP
+    private var showNavigation = true
 
     override fun onCreate() {}
 
@@ -86,6 +87,7 @@ private class NewsRemoteViewsFactory(
             }
         widgetStore.runIfCurrent(appWidgetId, config) {
             items = nextItems
+            showNavigation = config.showNavigation
         }
     }
 
@@ -119,7 +121,7 @@ private class NewsRemoteViewsFactory(
             setTextViewText(R.id.item_source, item.source)
             val showSummary = sizeClass != WidgetSizeClass.COMPACT && item.summary.isNotBlank()
             setViewVisibility(R.id.item_summary, if (showSummary) View.VISIBLE else View.GONE)
-            clearButtonLane(showSummary, item.summary)
+            if (showNavigation) clearButtonLane(showSummary, item.summary)
 
             val bitmap = item.imageUrl?.let { loadBitmap(it) }
             if (bitmap != null) {

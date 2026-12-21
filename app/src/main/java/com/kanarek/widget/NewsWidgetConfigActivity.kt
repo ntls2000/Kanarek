@@ -165,6 +165,9 @@ private fun NewsWidgetConfigScreen(
     var selectedFeeds by remember(initial) { mutableStateOf(initial.feeds.toSet()) }
     var headlines by remember(initial) { mutableStateOf(initial.headlines) }
     var intervalSeconds by remember(initial) { mutableStateOf(initial.intervalSeconds) }
+    var showRefresh by remember(initial) { mutableStateOf(initial.showRefresh) }
+    var showUpdatedTime by remember(initial) { mutableStateOf(initial.showUpdatedTime) }
+    var showNavigation by remember(initial) { mutableStateOf(initial.showNavigation) }
 
     Column(
         modifier =
@@ -222,6 +225,26 @@ private fun NewsWidgetConfigScreen(
             onSelect = { intervalSeconds = it },
         )
 
+        Text(
+            text = stringResource(R.string.widget_config_appearance),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        WidgetOption(
+            label = stringResource(R.string.widget_config_show_refresh),
+            checked = showRefresh,
+            onCheckedChange = { showRefresh = it },
+        )
+        WidgetOption(
+            label = stringResource(R.string.widget_config_show_updated_time),
+            checked = showUpdatedTime,
+            onCheckedChange = { showUpdatedTime = it },
+        )
+        WidgetOption(
+            label = stringResource(R.string.widget_config_show_navigation),
+            checked = showNavigation,
+            onCheckedChange = { showNavigation = it },
+        )
+
         Button(
             onClick = {
                 onSave(
@@ -229,6 +252,9 @@ private fun NewsWidgetConfigScreen(
                         feeds = availableFeeds.filter { it in selectedFeeds },
                         headlines = headlines,
                         intervalSeconds = intervalSeconds,
+                        showRefresh = showRefresh,
+                        showUpdatedTime = showUpdatedTime,
+                        showNavigation = showNavigation,
                     ),
                 )
             },
@@ -241,6 +267,22 @@ private fun NewsWidgetConfigScreen(
                 ),
             )
         }
+    }
+}
+
+@Composable
+private fun WidgetOption(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(label, modifier = Modifier.weight(1f))
     }
 }
 
