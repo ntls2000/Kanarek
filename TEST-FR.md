@@ -21,3 +21,7 @@ Apparence configurable par widget : bouton d’actualisation, heure de mise à j
 - Certificat public : [docs/kanarek-personal-signing-certificate.pem](docs/kanarek-personal-signing-certificate.pem). Clé privée sauvegardée hors du dépôt.
 
 État : **version stable validée**. Pour une future mise à jour, augmenter versionCode, conserver l'identifiant et signer avec la même clé privée.
+
+## 1.0.2 — cache d'affichage résilient
+
+Le service RemoteViews ne télécharge plus d'images : le worker les précharge en arrière-plan, avec des délais et une concurrence bornés. Le widget conserve un dernier jeu d'articles non vide par widget, y compris au redémarrage du processus, et ne le supprime qu'en cas de changement des flux sélectionnés. Le contenu existant reste visible pendant le rafraîchissement ; une vue de chargement personnalisée réutilise un article préalablement mis en cache si disponible. Identifiant, signature et réglages 1.0.1 conservés. À valider sur téléphone, notamment hors connexion.

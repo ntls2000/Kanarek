@@ -60,6 +60,7 @@ internal class NewsWidgetStore(
                 .apply {
                     if (previousFeeds != null && previousFeeds != normalized.feeds) {
                         remove(key(appWidgetId, SNAPSHOT))
+                        remove(key(appWidgetId, DISPLAY_SNAPSHOT))
                     }
                 }
                 .putBoolean(key(appWidgetId, CONFIGURED), true)
@@ -90,6 +91,22 @@ internal class NewsWidgetStore(
                 .edit()
                 .putString(key(appWidgetId, SNAPSHOT), NewsWidgetSnapshotCodec.encode(snapshot))
                 .commit()
+        }
+    }
+
+    /** Last non-empty deck, separate from legacy feed-migration data. */
+    fun displaySnapshot(appWidgetId: Int): NewsWidgetSnapshot? =
+        synchronized(LOCK) {
+            NewsWidgetSnapshotCodec.decode(preferences.getString(key(appWidgetId, DISPLAY_SNAPSHOT), null))
+        }
+
+    fun saveDisplaySnapshot(appWidgetId: Int, snapshot: NewsWidgetSnapshot) {
+        if (snapshot.items.isEmpty()) return
+        synchronized(LOCK) {
+            val encoded = NewsWidgetSnapshotCodec.encode(snapshot)
+            if (preferences.getString(key(appWidgetId, DISPLAY_SNAPSHOT), null) != encoded) {
+                preferences.edit().putString(key(appWidgetId, DISPLAY_SNAPSHOT), encoded).commit()
+            }
         }
     }
 
@@ -151,6 +168,7 @@ internal class NewsWidgetStore(
         private const val HEADLINES = "headlines"
         private const val INTERVAL = "interval"
         private const val SNAPSHOT = "snapshot"
+        private const val DISPLAY_SNAPSHOT = "display_snapshot"
         private const val SHOW_REFRESH = "show_refresh"
         private const val SHOW_UPDATED_TIME = "show_updated_time"
         private const val SHOW_NAVIGATION = "show_navigation"

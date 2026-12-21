@@ -16,6 +16,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.kanarek.R
 import com.kanarek.data.FeedCache
+import com.kanarek.data.Headlines
 import com.kanarek.data.NewsRepository
 import com.kanarek.data.SettingsStore
 import java.util.concurrent.TimeUnit
@@ -67,6 +68,11 @@ class WidgetRefreshWorker(
 
         targetConfigs.forEach { (appWidgetId, config) ->
             store.runIfCurrent(appWidgetId, config) {
+                // Leave an existing deck on screen until fresh articles are ready.
+                if (store.displaySnapshot(appWidgetId)?.items?.isNotEmpty() == true ||
+                    config.feeds.any { previous?.itemsByFeed?.get(it)?.isNotEmpty() == true } ||
+                    store.snapshot(appWidgetId)?.items?.isNotEmpty() == true
+                ) return@runIfCurrent
                 KanarekWidgetProvider.updateStatus(
                     context = applicationContext,
                     appWidgetId = appWidgetId,
@@ -93,6 +99,23 @@ class WidgetRefreshWorker(
                 results = results,
                 nowMillis = System.currentTimeMillis(),
             )
+        // Warm only the articles actually selected for the widgets before asking
+        // the launcher to render them. The old deck stays visible meanwhile.
+        val perSourceCap = runCatching { settings.perSourceCapBlocking() }.getOrDefault(0)
+        val topSources = runCatching { settings.topSourcesBlocking() }.getOrDefault(emptySet())
+        val visibleItems = finalConfigs.flatMap { (id, config) ->
+            val selected = itemsForWidget(
+                shared = outcome.snapshot,
+                config = config,
+                legacy = store.snapshot(id),
+                perSourceCap = perSourceCap,
+                limit = ITEM_CAP,
+            ).ifEmpty { store.displaySnapshot(id)?.items.orEmpty() }
+            if (config.headlines && !config.balancedSources) {
+                Headlines.headlines(selected, topSources = topSources, limit = 6)
+            } else selected
+        }
+        WidgetImageLoader.prefetch(applicationContext, visibleItems)
         outcome.snapshot?.let(store::saveSharedSnapshot)
         updateStatuses(store, targetConfigs, results, outcome.snapshot)
         return outcome.shouldRetry
@@ -136,6 +159,11 @@ class WidgetRefreshWorker(
             val attempted = config.feeds.map(String::trim).mapNotNull(byFeed::get)
             if (attempted.isEmpty()) return@forEach
             store.runIfCurrent(appWidgetId, config) {
+                // No chrome update is needed when a cached deck is already shown
+                // and the user has hidden the update time.
+                if (!config.showUpdatedTime && store.displaySnapshot(appWidgetId)?.items?.isNotEmpty() == true) {
+                    return@runIfCurrent
+                }
                 KanarekWidgetProvider.updateStatus(
                     context = applicationContext,
                     appWidgetId = appWidgetId,

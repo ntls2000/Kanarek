@@ -64,7 +64,7 @@ class KanarekWidgetProvider : AppWidgetProvider() {
                             NewsWidgetRender(
                                 appWidgetId = id,
                                 config = config,
-                                lastUpdatedMillis = store.snapshot(id)?.lastUpdatedMillis,
+                                lastUpdatedMillis = store.sharedSnapshot()?.lastUpdatedMillis ?: store.displaySnapshot(id)?.lastUpdatedMillis ?: store.snapshot(id)?.lastUpdatedMillis,
                                 sizeClass =
                                     newsWidgetSizeClass(
                                         options = manager.getAppWidgetOptions(id),
@@ -109,7 +109,7 @@ class KanarekWidgetProvider : AppWidgetProvider() {
                             appWidgetId = appWidgetId,
                             config = config,
                             lastUpdatedMillis =
-                                store.snapshot(appWidgetId)?.lastUpdatedMillis,
+                                store.sharedSnapshot()?.lastUpdatedMillis ?: store.displaySnapshot(appWidgetId)?.lastUpdatedMillis ?: store.snapshot(appWidgetId)?.lastUpdatedMillis,
                             sizeClass =
                                 newsWidgetSizeClass(
                                     options = latestOptions,

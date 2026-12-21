@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import com.kanarek.R
+import com.kanarek.data.NewsItem
 import com.kanarek.data.SettingsStore
 import com.kanarek.data.Station
 import com.kanarek.data.StationKind
@@ -128,6 +129,34 @@ class WidgetRemoteViewsTest {
             assertEquals(balanced, store.config(APP_WIDGET_ID))
             store.saveConfig(APP_WIDGET_ID, balanced.copy(balancedSources = false))
             assertEquals(customized, store.config(APP_WIDGET_ID))
+        } finally {
+            store.delete(APP_WIDGET_ID)
+        }
+    }
+
+    @Test
+    fun `last displayed news survives empty refresh but not feed changes`() {
+        val store = NewsWidgetStore(app)
+        val config = NewsWidgetConfig(listOf("https://example.com/feed.xml"), false, 15)
+        val item = NewsItem(title = "Cached news", link = "https://example.com/article",
+            summary = "Last good article", imageUrl = null, source = "Example", publishedAtMillis = null)
+        val snapshot = NewsWidgetSnapshot(listOf(item), 1_700_000_000_000L)
+        try {
+            store.saveConfig(APP_WIDGET_ID, config)
+            store.saveDisplaySnapshot(APP_WIDGET_ID, snapshot)
+            assertEquals(snapshot, NewsWidgetStore(app).displaySnapshot(APP_WIDGET_ID))
+            val factory = NewsRemoteViewsFactory(app, APP_WIDGET_ID)
+            factory.onCreate()
+            assertEquals(1, factory.getCount())
+            assertNotNull(factory.getLoadingView())
+            assertNotNull(factory.getViewAt(0))
+            factory.onDestroy()
+            store.saveDisplaySnapshot(APP_WIDGET_ID, NewsWidgetSnapshot(emptyList(), 1_700_000_001_000L))
+            assertEquals(snapshot, store.displaySnapshot(APP_WIDGET_ID))
+            store.saveConfig(APP_WIDGET_ID, config.copy(showRefresh = true))
+            assertEquals(snapshot, store.displaySnapshot(APP_WIDGET_ID))
+            store.saveConfig(APP_WIDGET_ID, config.copy(feeds = listOf("https://other.example/feed")))
+            assertEquals(null, store.displaySnapshot(APP_WIDGET_ID))
         } finally {
             store.delete(APP_WIDGET_ID)
         }
