@@ -1,9 +1,9 @@
-# Kanarek — version FOSS de test
+# Kanarek FOSS personnalisé — version 1.0.0
 
 Base : [travnie/Kanarek](https://github.com/travnie/Kanarek), commit 9f2b0893de449f5164520881238edf365e363fff (licence MIT conservée).
 
-Correctifs expérimentaux : navigation relative via RemoteViews complète, cible de clic enfant couvrant l'article, traduction française des commandes du widget, masquage du statut et du bouton Actualiser. Le rafraîchissement automatique reste actif.
+Validé par l'utilisateur sur Galaxy Z Fold avec Square Home : navigation par flèches, ouverture des articles, défilement automatique et widget épuré sans statut ni bouton de rafraîchissement.
 
-L'APK Preview utilise com.kanarek.preview et une signature de développement : il ne remplace pas l'application originale. Ajouter un nouveau widget, puis tester le défilement automatique, les deux flèches, l'ouverture d'un article et l'actualisation automatique. Une nouvelle compilation peut nécessiter la désinstallation de l'ancienne Preview si la clé de développement change.
+Version finale : `com.kanarek.personal`, version 1.0.0, code 100. Elle est distincte du Kanarek officiel et de la Preview ; Android ne transfère pas automatiquement leurs réglages. Les versions suivantes doivent garder ce même identifiant et la même clé de signature.
 
-GitHub Actions compile uniquement la variante FOSS Preview, sans publier de release ni déployer le Worker. Les workflows amont sont conservés sans exécution dans .github/upstream-workflows.
+Le workflow compile uniquement l'APK FOSS release non signé et exécute les tests du widget. La signature de production est réalisée hors GitHub avec une clé privée dédiée, jamais dans le dépôt. Aucune publication GitHub Release automatique et aucun déploiement Worker.

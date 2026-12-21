@@ -13,11 +13,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kanarek"
+        applicationId = "com.kanarek.personal"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.0.6"
+        versionCode = 100
+        versionName = "1.0.0"
     }
 
     signingConfigs {

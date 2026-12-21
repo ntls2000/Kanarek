@@ -1,4 +1,4 @@
-name: Kanarek FOSS Preview
+name: Kanarek FOSS Release
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  preview:
+  release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -27,13 +27,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb
         with:
           gradle-version: ${{ steps.gradle.outputs.version }}
-      - name: Compile FOSS Preview
-        run: gradle :app:assembleFossPreview --stacktrace
+      - name: Compile unsigned FOSS release
+        run: gradle :app:assembleFossRelease --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: Kanarek-FOSS-Preview
-          path: app/build/outputs/apk/foss/preview/*.apk
+          name: Kanarek-FOSS-Release-unsigned
+          path: app/build/outputs/apk/foss/release/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Stage Android SDK signing tool
+        run: |
+          set -euo pipefail
+          sdk_tool="$(find "${ANDROID_HOME}/build-tools" -path '*/lib/apksigner.jar' | sort -V | tail -n 1)"
+          test -s "$sdk_tool"
+          mkdir -p signing-tool
+          cp "$sdk_tool" signing-tool/apksigner.jar
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Android-SDK-apksigner
+          path: signing-tool/apksigner.jar
+          if-no-files-found: error
+          retention-days: 7
       - name: Widget regression tests
         run: gradle :app:testFossDebugUnitTest --tests 'com.kanarek.widget.WidgetRemoteViewsTest' --stacktrace
