@@ -1,6 +1,13 @@
 package com.kanarek.widget
 
 import android.content.Context
+import android.appwidget.AppWidgetManager
+import android.os.SystemClock
+import com.kanarek.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.kanarek.data.NewsItem
@@ -17,9 +24,46 @@ import java.net.URL
 internal object WidgetImageLoader {
     private const val MAX_IMAGE_PX = 400
     private const val MAX_IMAGE_BYTES = 3 * 1024 * 1024
-    private const val IMAGE_TIMEOUT_MS = 3_000
+    private const val IMAGE_TIMEOUT_MS = 6_000
     private const val MAX_URLS = 72
     private const val PARALLEL = 6
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val running = mutableSetOf<Int>()
+    private val attempts = android.util.LruCache<String, Long>(256)
+
+    // The launcher can rebind long after the worker ran, or after disk eviction.
+    // Retry missing backgrounds out of band and refresh the collection once per batch.
+    fun repair(context: Context, id: Int, articles: List<NewsItem>) {
+        if (articles.isEmpty() || id == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        if (!synchronized(running) { running.add(id) }) return
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                delay(250)
+                val missing = articles.mapNotNull { it.imageUrl }.distinct().take(12).filter { url ->
+                    val last = attempts.get("$id:$url")
+                    (last == null || SystemClock.elapsedRealtime() - last >= 120_000L) &&
+                        WidgetImageCache.get(app, url) == null
+                }
+                for (batch in missing.chunked(4)) {
+                    val results = batch.map { url ->
+                        async(Dispatchers.IO) {
+                            attempts.put("$id:$url", SystemClock.elapsedRealtime())
+                            loadBitmap(app, url) != null
+                        }
+                    }.awaitAll()
+                    if (results.any { it } && NewsWidgetStore(app).config(id) != null) {
+                        runCatching {
+                            AppWidgetManager.getInstance(app).notifyAppWidgetViewDataChanged(id, R.id.news_flipper)
+                        }
+                    }
+                }
+            } finally {
+                synchronized(running) { running.remove(id) }
+            }
+        }
+    }
 
     suspend fun prefetch(context: Context, items: List<NewsItem>) = coroutineScope {
         val urls = items.flatMap { item ->

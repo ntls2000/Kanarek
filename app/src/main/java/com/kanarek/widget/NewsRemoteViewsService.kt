@@ -103,6 +103,7 @@ internal class NewsRemoteViewsFactory(
             val fallback = widgetStore.displaySnapshot(appWidgetId)
             items = nextItems.ifEmpty { fallback?.items.orEmpty() }
             showNavigation = config.showNavigation
+            WidgetImageLoader.repair(context, appWidgetId, items)
             if (nextItems.isNotEmpty()) {
                 val timestamp = widgetStore.sharedSnapshot()?.lastUpdatedMillis
                     ?: widgetStore.snapshot(appWidgetId)?.lastUpdatedMillis
@@ -154,6 +155,9 @@ internal class NewsRemoteViewsFactory(
                 setViewVisibility(R.id.item_image, View.VISIBLE)
                 setViewVisibility(R.id.item_scrim, View.VISIBLE)
             } else {
+                if (clickable && !item.imageUrl.isNullOrBlank()) {
+                    WidgetImageLoader.repair(context, appWidgetId, listOf(item) + items)
+                }
                 setViewVisibility(R.id.item_image, View.GONE)
                 setViewVisibility(R.id.item_scrim, View.GONE)
             }
